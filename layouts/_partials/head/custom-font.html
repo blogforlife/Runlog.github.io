@@ -1,0 +1,10 @@
+{{- /*
+  字体：与参考站一致的「霞鹜文楷 Lite」（unicode-range 分片，浏览器只下载用到的字）
+  + Cascadia Code 作为等宽字体。
+  刻意去掉了主题默认从 Google Fonts 拉取的 Lato：国内直连会被墙，
+  而正文字体已经由霞鹜文楷接管，Lato 实际不会被用到。
+*/ -}}
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cascadia-code@4.2.1/index.min.css">

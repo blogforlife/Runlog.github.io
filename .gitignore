@@ -9,3 +9,6 @@ Thumbs.db
 /.idea/
 /.vscode/
 .shots/
+
+# 本地 hugo server 日志
+.hugo-server.log

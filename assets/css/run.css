@@ -3,6 +3,33 @@
    颜色全部走主题变量，因此亮色 / 暗色模式自动跟随
    ========================================================================== */
 
+/* ---------- 字体 ---------- */
+/* 正文用「霞鹜文楷 Lite」，与参考站一致；系统字体只做兜底（webfont 未加载时）。
+   字体文件在 head/custom-font.html 里按需加载。 */
+:root {
+    --zh-font-family: "LXGW WenKai Lite";
+    --base-font-family: var(--zh-font-family), -apple-system, BlinkMacSystemFont, "Segoe UI", "Droid Sans", "Helvetica Neue", sans-serif;
+    --article-font-family: var(--base-font-family);
+    --code-font-family: "Cascadia Code", var(--zh-font-family), monospace;
+}
+
+/* 数据区（数字、标签、表格）改用系统无衬线：
+   楷体在小字号、高 DPI 下发虚，而且比例数字排不进表格列，对齐会乱 */
+:root {
+    --data-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Droid Sans", "Helvetica Neue", sans-serif;
+}
+
+.run-card,
+.run-inline,
+.stats-cell,
+.stats-cat,
+.stats-chart,
+.empty-state__code,
+.article-content table {
+    font-family: var(--data-font-family);
+    font-variant-numeric: tabular-nums;
+}
+
 /* 跑步数据专用强调色：主题的 --accent-color 在暗色下会变成近白，
    用在数字上会糊成一片，所以单独定一套 */
 :root {
@@ -39,7 +66,7 @@
 }
 
 .run-card__value {
-    font-size: 1.75rem;
+    font-size: 2.1rem;
     font-weight: 700;
     color: var(--body-text-color);
     font-variant-numeric: tabular-nums;
@@ -48,17 +75,17 @@
 
 .run-card__stat--primary .run-card__value {
     color: var(--run-accent);
-    font-size: 2rem;
+    font-size: 2.5rem;
 }
 
 .run-card__stat--muted .run-card__value {
-    font-size: 1.3rem;
+    font-size: 1.6rem;
     color: var(--card-text-color-secondary);
 }
 
 .run-card__label {
     margin-top: 0.3rem;
-    font-size: 0.72rem;
+    font-size: 1.05rem;
     letter-spacing: 0.06em;
     color: var(--card-text-color-tertiary);
 }
@@ -74,13 +101,13 @@
 
 .run-card__grid dt {
     margin: 0 0 0.2rem;
-    font-size: 0.74rem;
+    font-size: 1.05rem;
     color: var(--card-text-color-tertiary);
 }
 
 .run-card__grid dd {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 1.25rem;
     font-weight: 600;
     color: var(--card-text-color-main);
 }
@@ -98,7 +125,7 @@
     align-items: center;
     gap: 0.4em;
     margin-top: 0.5rem;
-    font-size: 0.85rem;
+    font-size: 1.1rem;
     color: var(--card-text-color-secondary);
     font-variant-numeric: tabular-nums;
 }
@@ -121,10 +148,14 @@
     margin-bottom: 1.6rem;
 }
 
+.stats-header .article-title {
+    margin: 0;
+}
+
 .stats-lead {
     margin: 0.5rem 0 0;
     color: var(--card-text-color-secondary);
-    font-size: 0.95rem;
+    font-size: 1.15rem;
 }
 
 .stats-grid {
@@ -143,7 +174,7 @@
 
 .stats-cell__value {
     display: block;
-    font-size: 1.85rem;
+    font-size: 2.3rem;
     font-weight: 700;
     line-height: 1.15;
     color: var(--run-accent);
@@ -151,7 +182,7 @@
 }
 
 .stats-cell__unit {
-    font-size: 0.9rem;
+    font-size: 1rem;
     font-weight: 500;
     color: var(--card-text-color-secondary);
     margin-left: 0.15em;
@@ -160,7 +191,7 @@
 .stats-cell__label {
     display: block;
     margin-top: 0.4rem;
-    font-size: 0.76rem;
+    font-size: 1.05rem;
     color: var(--card-text-color-tertiary);
 }
 
@@ -186,6 +217,7 @@
 
 .stats-chart__col {
     flex: 1 1 0;
+    max-width: 110px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -208,13 +240,13 @@
 }
 
 .stats-chart__val {
-    font-size: 0.66rem;
+    font-size: 0.95rem;
     color: var(--card-text-color-tertiary);
     font-variant-numeric: tabular-nums;
 }
 
 .stats-chart__label {
-    font-size: 0.68rem;
+    font-size: 0.95rem;
     color: var(--card-text-color-tertiary);
     white-space: nowrap;
 }
@@ -223,7 +255,7 @@
 .stats-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.92rem;
+    font-size: 1.2rem;
 }
 
 .stats-table th,
@@ -241,7 +273,7 @@
 }
 
 .stats-table th {
-    font-size: 0.74rem;
+    font-size: 1.05rem;
     font-weight: 600;
     color: var(--card-text-color-tertiary);
     border-bottom-width: 1px;
@@ -285,7 +317,7 @@
 }
 
 .stats-cat__num {
-    font-size: 0.86rem;
+    font-size: 1.1rem;
     color: var(--card-text-color-secondary);
     font-variant-numeric: tabular-nums;
 }
@@ -319,20 +351,20 @@
 }
 
 .stats-record__label {
-    font-size: 0.74rem;
+    font-size: 1.05rem;
     color: var(--card-text-color-tertiary);
 }
 
 .stats-record__value {
     display: block;
     margin: 0.25rem 0 0.1rem;
-    font-size: 1.15rem;
+    font-size: 1.4rem;
     font-weight: 700;
     color: var(--card-text-color-main);
 }
 
 .stats-record__link {
-    font-size: 0.8rem;
+    font-size: 1.05rem;
     color: var(--card-text-color-secondary);
     text-decoration: none;
     border-bottom: 1px dashed var(--card-separator-color);
@@ -351,7 +383,7 @@
     border-radius: 999px;
     background: var(--accent-color);
     color: var(--accent-color-text);
-    font-size: 0.88rem;
+    font-size: 1.05rem;
     font-weight: 600;
     text-decoration: none;
 }
@@ -381,11 +413,11 @@
     }
 
     .run-card__value {
-        font-size: 1.5rem;
+        font-size: 1.85rem;
     }
 
     .run-card__stat--primary .run-card__value {
-        font-size: 1.7rem;
+        font-size: 2.15rem;
     }
 
     .stats-chart {
@@ -404,7 +436,7 @@
     }
 
     .stats-table {
-        font-size: 0.85rem;
+        font-size: 1.1rem;
     }
 
     .stats-table th,
@@ -429,7 +461,7 @@
 
 .empty-state__title {
     margin: 0 0 10px;
-    font-size: 1.4rem;
+    font-size: 1.7rem;
     font-weight: 700;
     color: var(--card-text-color-main);
 }
@@ -447,7 +479,7 @@
     border-radius: 6px;
     background: var(--body-background);
     font-family: var(--code-font-family);
-    font-size: 0.9rem;
+    font-size: 1.1rem;
     color: var(--card-text-color-main);
 }
 
