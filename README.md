@@ -96,7 +96,7 @@ git add -A && git commit -m "更新文章" && git push
 推送到 `main` 后 [.github/workflows/hugo.yaml](<.github/workflows/hugo.yaml>) 会自动：装 Hugo extended + Dart Sass → 构建 → 发布到 Pages，大约 1 分钟。也可以在仓库 Actions 页面手动 `Run workflow`。
 
 要点：
-- 首次运行由 `configure-pages` 的 `enablement: true` 自动开启 Pages，并把数据源设为 **GitHub Actions**（不是 `gh-pages` 分支）
+- 仓库的 **Settings → Pages → Build and deployment → Source 必须选 GitHub Actions**（已开启）。`GITHUB_TOKEN` 无权创建 Pages 站点，所以工作流里不靠 `enablement` 自动开，缺这一步会在 `Setup Pages` 步骤报 `Resource not accessible by integration`
 - 主题是子模块，工作流里 `submodules: recursive` 必选
 - 想换自定义域名：在仓库 Settings → Pages 填域名，再改 `hugo.toml` 的 `baseURL`
 

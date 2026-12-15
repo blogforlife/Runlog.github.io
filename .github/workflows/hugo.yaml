@@ -35,9 +35,9 @@ jobs:
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
-        with:
-          # 首次运行时自动开启 Pages（并把数据源设为 GitHub Actions）
-          enablement: true
+        # 注意：Pages 必须已在 仓库 Settings → Pages 中开启（数据源选 GitHub Actions）。
+        # GITHUB_TOKEN 没有创建 Pages 站点的权限，所以 configure-pages 的
+        # enablement: true 会以 “Resource not accessible by integration” 失败。
 
       - name: Install Hugo (extended)
         env:
