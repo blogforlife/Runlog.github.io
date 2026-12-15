@@ -80,13 +80,25 @@ draft: true                # 草稿：hugo server -D 才显示，构建时跳过
 | 开评论 | `hugo.toml` → `[params.comments]`，`enabled = true` 并填 provider 参数 |
 | 分类卡片的颜色 | `content/categories/<分类>/_index.md` → `style.background` |
 
-## 上线
+## 上线（已接好 GitHub Pages 自动部署）
 
-1. 把 `hugo.toml` 里的 `baseURL` 改成真实地址（例如 `https://example.com/`）
-2. `hugo --gc --minify` 生成 `public/`
-3. 把 `public/` 传到任意静态托管：GitHub Pages、Cloudflare Pages、Netlify、Vercel、对象存储都行
+仓库：<https://github.com/blogforlife/Runlog.github.io>
+站点：<https://blogforlife.github.io/Runlog.github.io/>
 
-用 GitHub Pages 的话，直接把仓库推到 GitHub，在仓库设置里选 GitHub Actions → Hugo 模板即可自动构建。
+这个仓库名不是 `<用户名>.github.io`，属于「项目页」，地址带一层子路径，所以 `hugo.toml` 里的 `baseURL` 是本项目的完整地址。CI 里会用 `actions/configure-pages` 算出的实际地址覆盖它，所以以后**改仓库名只要改 `hugo.toml` 的 `baseURL`**，工作流不用动。
+
+日常发布就一句话：
+
+```bash
+git add -A && git commit -m "更新文章" && git push
+```
+
+推送到 `main` 后 [.github/workflows/hugo.yaml](<.github/workflows/hugo.yaml>) 会自动：装 Hugo extended + Dart Sass → 构建 → 发布到 Pages，大约 1 分钟。也可以在仓库 Actions 页面手动 `Run workflow`。
+
+要点：
+- 首次运行由 `configure-pages` 的 `enablement: true` 自动开启 Pages，并把数据源设为 **GitHub Actions**（不是 `gh-pages` 分支）
+- 主题是子模块，工作流里 `submodules: recursive` 必选
+- 想换自定义域名：在仓库 Settings → Pages 填域名，再改 `hugo.toml` 的 `baseURL`
 
 ## 主题维护
 

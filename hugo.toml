@@ -3,9 +3,12 @@
 #  改完保存后，运行 hugo server -D 即可预览
 # =============================================================================
 
-# 部署后的站点地址。本地预览用 http://localhost:1313/，
-# 上线时改成你的域名，例如 "https://blog.example.com/"
-baseURL = "http://localhost:1313/"
+# 部署后的站点地址（GitHub Pages 项目页）。
+# 仓库是 blogforlife/Runlog.github.io，不是 <用户名>.github.io，
+# 所以站点地址带一层子路径；末尾斜杠不能少。
+# 本地预览时 `hugo server` 会自动改用 http://localhost:1313/，不用改这里。
+# GitHub Actions 部署时会用 --baseURL 覆盖为本仓库实际的 Pages 地址。
+baseURL = "https://blogforlife.github.io/Runlog.github.io/"
 
 # 站点标题、主题
 title = "我的博客"

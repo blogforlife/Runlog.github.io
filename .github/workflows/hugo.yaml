@@ -1,0 +1,84 @@
+name: Build and deploy Hugo site
+
+# 推送到 main 就自动构建并发布到 GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# GitHub Pages 官方部署所需权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一个发布任务，避免互相取消
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # 主题是 git submodule，必须递归拉取，否则 themes/ 是空目录
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+        with:
+          # 首次运行时自动开启 Pages（并把数据源设为 GitHub Actions）
+          enablement: true
+
+      - name: Install Hugo (extended)
+        env:
+          HUGO_VERSION: 0.172.3
+        run: |
+          curl -sSL "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz" -o /tmp/hugo.tar.gz
+          tar -xzf /tmp/hugo.tar.gz -C /tmp
+          sudo install -m 755 /tmp/hugo /usr/local/bin/hugo
+          hugo version
+
+      - name: Install Dart Sass
+        env:
+          SASS_VERSION: 1.109.0
+        run: |
+          # Hugo 0.148+ 起 extended 版不再内置 libsass，主题的 SCSS 需要独立安装 Dart Sass
+          curl -sSL "https://github.com/sass/dart-sass/releases/download/${SASS_VERSION}/dart-sass-${SASS_VERSION}-linux-x64.tar.gz" -o /tmp/sass.tar.gz
+          tar -xzf /tmp/sass.tar.gz -C /tmp
+          sudo install -m 755 /tmp/dart-sass/sass /usr/local/bin/sass
+          sass --version
+
+      - name: Build with Hugo
+        env:
+          HUGO_ENVIRONMENT: production
+          HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
+        run: |
+          # base_url 由 Setup Pages 自动算出（本项目为 .../Runlog.github.io），
+          # 因此 hugo.toml 里的 baseURL 不用为仓库改名而改动
+          hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
