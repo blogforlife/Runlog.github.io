@@ -1,0 +1,16 @@
+{{- /*
+  轨迹卡片：由 scripts/import_gpx.py 生成
+  content/running/<slug>/track.svg（只含形状，不含经纬度文本）。
+  这里内联 SVG，好让描边跟随主题文字色（亮/暗自动适配）。
+*/ -}}
+{{- $track := .Resources.GetMatch "track.svg" -}}
+{{- with $track -}}
+    <figure class="run-map">
+        {{ .Content | safeHTML }}
+        <figcaption class="run-map__caption">
+            轨迹{{ with $.Params.route }} · {{ . }}{{ end }}
+            {{- with $.Params.distance }} · {{ . }} km{{ end }}
+            {{- with $.Params.elevation }} · 爬升 {{ . }} m{{ end }}
+        </figcaption>
+    </figure>
+{{- end -}}

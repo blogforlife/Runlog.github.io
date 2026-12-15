@@ -445,6 +445,38 @@
     }
 }
 
+
+/* ---------- 轨迹卡片（GPX 画成 SVG） ---------- */
+.run-map {
+    margin: 0 0 1.8em;
+    padding: var(--card-padding);
+    background: #f7fafc;
+    border: 1px solid rgba(15, 23, 42, 0.05);
+    border-radius: var(--card-border-radius);
+    color: var(--run-accent);
+}
+
+[data-scheme="dark"] .run-map {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: var(--card-separator-color);
+}
+
+.run-track {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    opacity: 0.92;
+}
+
+.run-map__caption {
+    margin-top: 0.8rem;
+    font-size: 1.1rem;
+    text-align: center;
+    letter-spacing: 0.02em;
+    color: var(--card-text-color-tertiary);
+}
+
 /* 空状态：还没有记录时首页 / 统计页的提示卡片 */
 .empty-state {
     background: var(--card-background);

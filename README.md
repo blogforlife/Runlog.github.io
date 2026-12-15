@@ -107,6 +107,24 @@ tags: [有氧, 晨跑]
 - 训练类型分布：按分类颜色画进度条
 - 单次之最：最长单次、5–15 km 区间内最快平均配速、单次最大爬升
 
+## 轨迹地图（可选）
+
+佳明的 MCP 接口只给距离、分段、心率这些汇总，**没有坐标**，轨迹得自己从佳明 Connect 导出：
+
+1. 网页版佳明 Connect 打开这次活动 → 右上角 `…` → 导出 GPX
+2. 在仓库里跑（第二个参数是 `content/running/` 下的目录名，也就是 slug）：
+
+```bash
+python scripts/import_gpx.py ~/Downloads/活动.gpx 2026-12-15-easy-12k
+```
+
+脚本会在该目录生成 `track.svg`，记录页的数据卡下方自动多出一张轨迹卡片：
+起点绿圈、终点橙点、左下角比例尺，亮色/暗色主题自动换色。
+
+- 只提交 `track.svg`，**不要提交 GPX 原始文件**——里面是精确到米的坐标，等于公开住址和常跑路线。
+- SVG 只保留形状（没有经纬度文本、没有底图），单条约 2–5 KB，不产生任何外部请求。
+- 没有 `track.svg` 的记录和以前完全一样，不会出现空卡片。
+
 ## 本地预览
 
 ```bash
@@ -140,8 +158,11 @@ Build and deployment 显示为 GitHub Actions，没有单独的 Pages 构建日�
 
 - 主题是 git submodule。克隆时用 `git clone --recurse-submodules`，或事后 `git submodule update --init --recursive`。
 - 主题升级：`git -C themes/hugo-theme-stack fetch --tags && git -C themes/hugo-theme-stack checkout <tag>`，再提交 submodule 指针。
-- 站点覆盖了主题的 `article/components/details.html`、`article/components/content.html`、
-  `article-list/compact.html`。以后升级主题若这几个文件结构变了，需要把新逻辑同步进站点版本，
-  否则列表数据行或记录页数据卡可能对不上。
+- 站点覆盖了主题的 `article/components/details.html`、`article/components/content.html`
+  （内含 `run/card`、`run/map` 两个 partial）、`article-list/compact.html`、`footer/footer.html`、
+  `head/custom-font.html`。以后升级主题若这几个文件结构变了，需要把新逻辑同步进站点版本，
+  否则列表数据行、记录页数据卡或字体钩子可能对不上。
+- 轨迹来自 `scripts/import_gpx.py`：把 GPX 抽稀（4 m 间距 + 道格拉斯-普克 1.2 m）后画成内嵌 SVG，
+  GPX 本身不进仓库。
 - 暗色模式：`assets/css/run.css` 里用 `--run-accent`（亮色 `#0e7490` / 暗色 `#67e8f9`）单独配色，
   因为主题的 `--accent-color` 在暗色下是近白色，数字会糊。
