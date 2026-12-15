@@ -1,0 +1,132 @@
+# =============================================================================
+#  站点基础配置  (Hugo + hugo-theme-stack v4)
+#  改完保存后，运行 hugo server -D 即可预览
+# =============================================================================
+
+# 部署后的站点地址。本地预览用 http://localhost:1313/，
+# 上线时改成你的域名，例如 "https://blog.example.com/"
+baseURL = "http://localhost:1313/"
+
+# 站点标题、主题
+title = "我的博客"
+theme = "hugo-theme-stack"
+
+# 语言：中文博客。hasCJKLanguage = true 让摘要 / 字数统计按中日韩规则计算
+defaultContentLanguage = "zh"
+locale = "zh-cn"
+hasCJKLanguage = true
+
+enableEmoji = true
+enableRobotsTXT = true
+summaryLength = 60
+
+# 首页 / 列表页分页，每页文章数
+[pagination]
+    pagerSize = 8
+
+# 文章永久链接：/p/<slug>/，独立页面（关于、归档…）：/<slug>/
+[permalinks]
+    post = "/p/:slug/"
+    page = "/:slug/"
+
+# 首页优先展示 post 目录下的文章
+[params]
+    mainSections = ["post"]
+    rssFullContent = true
+    favicon = "img/avatar.png"
+
+    # 侧边栏左上角的站点信息
+    [params.sidebar]
+        emoji = "✍️"
+        subtitle = "记录学习、生活与思考"
+        avatar = "img/avatar.png"
+
+    # 页面右下角的站点小页脚
+    [params.footer]
+        since = 2026
+        customText = ""
+
+    # 文章正文相关
+    [params.article]
+        headingAnchor = true   # 标题旁显示可复制的锚点
+        math = false           # 需要写 LaTeX 公式时改成 true
+        toc = true             # 右侧显示目录
+        readingTime = true     # 显示阅读时长
+
+        [params.article.license]
+            enabled = true
+            default = "本文采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可协议"
+
+    # 右侧栏小组件：首页显示 搜索 / 归档 / 分类 / 标签云，文章页显示目录
+    [params.widgets]
+        homepage = [
+            { type = "search" },
+            { type = "archives", params = { limit = 5 } },
+            { type = "categories", params = { limit = 10 } },
+            { type = "tag-cloud", params = { limit = 10 } },
+        ]
+        page = [{ type = "toc" }]
+
+    # 深色 / 浅色模式：auto = 跟随系统
+    [params.colorScheme]
+        toggle = true
+        default = "auto"
+
+    # 评论默认关闭；以后想开就改 enabled = true 并选一个 provider
+    [params.comments]
+        enabled = false
+        provider = "disqus"
+
+# 侧边栏左下角的小图标（社交链接）。想加微博 / 邮箱，再复制一段 [[menu.social]]
+[[menu.social]]
+    identifier = "github"
+    name = "GitHub"
+    url = "https://github.com/"
+    [menu.social.params]
+        icon = "brand-github"
+        newTab = true
+
+[[menu.social]]
+    identifier = "rss"
+    name = "RSS 订阅"
+    url = "/index.xml"
+    [menu.social.params]
+        icon = "rss"
+
+# -----------------------------------------------------------------------------
+#  Markdown 渲染
+# -----------------------------------------------------------------------------
+[markup]
+    [markup.goldmark.renderer]
+        unsafe = true   # 允许在文章里直接写 HTML
+
+    # 支持 $$...$$ / \(...\) 数学公式（配合 params.article.math 使用）
+    [markup.goldmark.extensions.passthrough]
+        enable = true
+        [markup.goldmark.extensions.passthrough.delimiters]
+            block = [["\\[", "\\]"], ["$$", "$$"]]
+            inline = [["\\(", "\\)"]]
+
+    [markup.tableOfContents]
+        startLevel = 2
+        endLevel = 4
+        ordered = true
+
+    [markup.highlight]
+        noClasses = false
+        codeFences = true
+        guessSyntax = true
+        lineNoStart = 1
+        lineNos = true
+        lineNumbersInTable = true
+        tabWidth = 4
+
+# 相关文章：按标签、分类匹配
+[related]
+    includeNewer = true
+    threshold = 60
+    toLower = false
+    indices = [
+        { name = "tags", weight = 100 },
+        { name = "categories", weight = 200 },
+    ]
