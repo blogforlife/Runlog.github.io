@@ -1,0 +1,251 @@
+{{ define "body-class" }}template-stats{{ end }}
+
+{{ define "main" }}
+    {{- $runs := where site.RegularPages "Type" "running" -}}
+    {{- $runs = $runs.ByDate.Reverse -}}
+
+    {{- /* ---------- 汇总 ---------- */ -}}
+    {{- $totalDist := 0.0 -}}
+    {{- $totalSec := 0 -}}
+    {{- $totalElev := 0 -}}
+    {{- $hrWeighted := 0.0 -}}
+    {{- $hrWeight := 0 -}}
+    {{- $longest := dict "dist" 0.0 "page" false -}}
+    {{- $fastest := dict "pace" 0 "page" false -}}
+    {{- $highest := dict "elev" 0 "page" false -}}
+
+    {{- range $runs -}}
+        {{- $n := partial "run/parse" . -}}
+        {{- $totalDist = add $totalDist $n.dist -}}
+        {{- $totalSec = add $totalSec $n.sec -}}
+        {{- with .Params.elevation -}}
+            {{- $e := int . -}}
+            {{- $totalElev = add $totalElev $e -}}
+            {{- if gt $e $highest.elev -}}{{- $highest = dict "elev" $e "page" $ -}}{{- end -}}
+        {{- end -}}
+        {{- with .Params.avg_hr -}}
+            {{- if gt $n.sec 0 -}}
+                {{- $hrWeighted = add $hrWeighted (mul (float .) (float $n.sec)) -}}
+                {{- $hrWeight = add $hrWeight $n.sec -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if gt $n.dist $longest.dist -}}{{- $longest = dict "dist" $n.dist "page" . -}}{{- end -}}
+        {{- if and (gt $n.paceSec 0) (ge $n.dist 5.0) (lt $n.dist 15.0) -}}
+            {{- if or (eq $fastest.pace 0) (lt $n.paceSec $fastest.pace) -}}
+                {{- $fastest = dict "pace" $n.paceSec "page" . -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- $avgPace := 0 -}}
+    {{- if and (gt $totalDist 0.0) (gt $totalSec 0) -}}
+        {{- $avgPace = int (math.Round (div (float $totalSec) $totalDist)) -}}
+    {{- end -}}
+    {{- $avgPaceStr := "—" -}}
+    {{- if gt $avgPace 0 -}}
+        {{- $avgPaceStr = printf "%d'%02d\"" (div $avgPace 60) (mod $avgPace 60) -}}
+    {{- end -}}
+    {{- $avgHr := 0 -}}
+    {{- if gt $hrWeight 0 -}}
+        {{- $avgHr = int (math.Round (div $hrWeighted (float $hrWeight))) -}}
+    {{- end -}}
+    {{- $fastestStr := "—" -}}
+    {{- with $fastest.pace -}}
+        {{- $fastestStr = printf "%d'%02d\"" (div . 60) (mod . 60) -}}
+    {{- end -}}
+
+    {{- /* ---------- 月度汇总（时间正序，用于柱状图） ---------- */ -}}
+    {{- $chart := slice -}}
+    {{- $maxMonthDist := 0.0 -}}
+    {{- range $runs.ByDate.GroupByDate "2006-01" -}}
+        {{- $dist := 0.0 -}}
+        {{- $sec := 0 -}}
+        {{- range .Pages -}}
+            {{- $n := partial "run/parse" . -}}
+            {{- $dist = add $dist $n.dist -}}
+            {{- $sec = add $sec $n.sec -}}
+        {{- end -}}
+        {{- $chart = $chart | append (dict "key" .Key "dist" $dist "sec" $sec "count" (len .Pages)) -}}
+        {{- if gt $dist $maxMonthDist -}}{{- $maxMonthDist = $dist -}}{{- end -}}
+    {{- end -}}
+
+    {{- /* ---------- 训练类型分布 ---------- */ -}}
+    {{- $cats := slice -}}
+    {{- $catsTotal := 0.0 -}}
+    {{- with site.GetPage "taxonomyTerm" "categories" -}}
+        {{- range .Pages -}}
+            {{- if .Pages -}}
+                {{- $dist := 0.0 -}}
+                {{- range .Pages -}}
+                    {{- $n := partial "run/parse" . -}}
+                    {{- $dist = add $dist $n.dist -}}
+                {{- end -}}
+                {{- if gt $dist 0.0 -}}
+                    {{- $cats = $cats | append (dict "title" .LinkTitle "dist" $dist "count" (len .Pages) "color" (default "#888" .Params.style.background)) -}}
+                    {{- $catsTotal = add $catsTotal $dist -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+
+    <header class="stats-header">
+        <h2 class="section-title">{{ .Title }}</h2>
+        {{ with .Description }}<p class="stats-lead">{{ . }}</p>{{ end }}
+    </header>
+
+    {{- /* ---------- 概览 ---------- */ -}}
+    <div class="stats-grid">
+        <div class="stats-cell">
+            <span class="stats-cell__value">{{ printf "%.1f" $totalDist }}<span class="stats-cell__unit">km</span></span>
+            <span class="stats-cell__label">累计跑量</span>
+        </div>
+        <div class="stats-cell">
+            <span class="stats-cell__value">{{ len $runs }}<span class="stats-cell__unit">次</span></span>
+            <span class="stats-cell__label">跑步次数</span>
+        </div>
+        <div class="stats-cell">
+            <span class="stats-cell__value">{{ $avgPaceStr }}</span>
+            <span class="stats-cell__label">平均配速 /km</span>
+        </div>
+        <div class="stats-cell">
+            <span class="stats-cell__value">{{ div $totalSec 3600 }}<span class="stats-cell__unit">小时</span></span>
+            <span class="stats-cell__label">累计用时</span>
+        </div>
+        <div class="stats-cell">
+            <span class="stats-cell__value">{{ $totalElev }}<span class="stats-cell__unit">m</span></span>
+            <span class="stats-cell__label">累计爬升</span>
+        </div>
+        {{- if gt $avgHr 0 }}
+        <div class="stats-cell">
+            <span class="stats-cell__value">{{ $avgHr }}<span class="stats-cell__unit">bpm</span></span>
+            <span class="stats-cell__label">加权平均心率</span>
+        </div>
+        {{- end }}
+    </div>
+
+    {{- /* ---------- 月度柱状图（从第一条记录到本月，最多 12 个月） ---------- */ -}}
+    {{- $distByMonth := dict -}}
+    {{- range $runs.GroupByDate "2006-01" -}}
+        {{- $dist := 0.0 -}}
+        {{- $sec := 0 -}}
+        {{- range .Pages -}}
+            {{- $n := partial "run/parse" . -}}
+            {{- $dist = add $dist $n.dist -}}
+            {{- $sec = add $sec $n.sec -}}
+        {{- end -}}
+        {{- $distByMonth = merge $distByMonth (dict .Key (dict "dist" $dist "sec" $sec "count" (len .Pages))) -}}
+        {{- if gt $dist $maxMonthDist -}}{{- $maxMonthDist = $dist -}}{{- end -}}
+    {{- end -}}
+
+    {{- if $runs -}}
+    <section class="stats-section">
+        <h2 class="section-title">月度跑量</h2>
+        <div class="stats-chart">
+            {{- $nowIdx := add (mul (int (now.Format "2006")) 12) (sub (int (now.Format "1")) 1) -}}
+            {{- $oldest := index $runs.ByDate 0 -}}
+            {{- $startIdx := add (mul (int ($oldest.Date.Format "2006")) 12) (sub (int ($oldest.Date.Format "1")) 1) -}}
+            {{- if lt $startIdx (sub $nowIdx 12) -}}{{- $startIdx = sub $nowIdx 11 -}}{{- end -}}
+            {{- range $idx := seq $startIdx 1 $nowIdx }}
+                {{- $key := printf "%04d-%02d" (div $idx 12) (add (mod $idx 12) 1) -}}
+                {{- $m := default (dict "dist" 0.0 "sec" 0 "count" 0) (index $distByMonth $key) -}}
+                {{- $pct := 3.0 -}}
+                {{- if and (gt $maxMonthDist 0.0) (gt $m.dist 0.0) -}}
+                    {{- $pct = mul 100.0 (div $m.dist $maxMonthDist) -}}
+                {{- end }}
+                <div class="stats-chart__col" title="{{ $key }}：{{ printf "%.1f" $m.dist }} km · {{ $m.count }} 次">
+                    <span class="stats-chart__val">{{ if gt $m.dist 0.0 }}{{ printf "%.0f" $m.dist }}{{ else }}·{{ end }}</span>
+                    <span class="stats-chart__bar" style="height: {{ printf "%.1f" $pct }}%;"></span>
+                    <span class="stats-chart__label">{{ add (mod $idx 12) 1 }} 月</span>
+                </div>
+            {{- end }}
+        </div>
+    </section>
+    {{- end }}
+
+    {{- /* ---------- 月度明细 ---------- */ -}}
+    <section class="stats-section">
+        <h2 class="section-title">按月查看</h2>
+        <table class="stats-table">
+            <thead>
+                <tr>
+                    <th>月份</th>
+                    <th>次数</th>
+                    <th>里程</th>
+                    <th>时长</th>
+                    <th>平均配速</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{- range $runs.GroupByDate "2006-01" }}
+                    {{- $dist := 0.0 -}}
+                    {{- $sec := 0 -}}
+                    {{- range .Pages -}}
+                        {{- $n := partial "run/parse" . -}}
+                        {{- $dist = add $dist $n.dist -}}
+                        {{- $sec = add $sec $n.sec -}}
+                    {{- end -}}
+                    {{- $pace := 0 -}}
+                    {{- if and (gt $sec 0) (gt $dist 0.0) -}}
+                        {{- $pace = int (math.Round (div (float $sec) $dist)) -}}
+                    {{- end -}}
+                    <tr>
+                        <td>{{ replace .Key "-" " 年 " }} 月</td>
+                        <td>{{ len .Pages }}</td>
+                        <td>{{ printf "%.1f" $dist }} km</td>
+                        <td>{{ div $sec 3600 }}h{{ printf "%02d" (div (mod $sec 3600) 60) }}m</td>
+                        <td>{{ if gt $pace 0 }}{{ printf "%d'%02d\"" (div $pace 60) (mod $pace 60) }}{{ else }}—{{ end }}</td>
+                    </tr>
+                {{- end }}
+            </tbody>
+        </table>
+    </section>
+
+    {{- /* ---------- 训练类型分布 ---------- */ -}}
+    {{- with $cats }}
+    <section class="stats-section">
+        <h2 class="section-title">训练类型</h2>
+        <div class="stats-cats">
+            {{- range . }}
+                {{- $pct := 0.0 -}}
+                {{- if gt $catsTotal 0.0 -}}{{- $pct = mul 100.0 (div .dist $catsTotal) -}}{{- end -}}
+                <div class="stats-cat">
+                    <span class="stats-cat__name"><span class="stats-cat__dot" style="background-color: {{ .color | safeCSS }};"></span>{{ .title }}</span>
+                    <span class="stats-cat__num">{{ .count }} 次 · {{ printf "%.1f" .dist }} km · {{ printf "%.0f" $pct }}%</span>
+                    <span class="stats-cat__track"><span class="stats-cat__fill" style="width: {{ printf "%.1f" $pct }}%; background-color: {{ .color | safeCSS }};"></span></span>
+                </div>
+            {{- end }}
+        </div>
+    </section>
+    {{- end }}
+
+    {{- /* ---------- 单次之最 ---------- */ -}}
+    <section class="stats-section">
+        <h2 class="section-title">单次之最</h2>
+        <div class="stats-records">
+            {{- with $longest.page }}
+            <div class="stats-record">
+                <span class="stats-record__label">最长单次</span>
+                <span class="stats-record__value">{{ printf "%.2f" $longest.dist }} km</span>
+                <a class="stats-record__link" href="{{ .RelPermalink }}">{{ .Title }}</a>
+            </div>
+            {{- end }}
+            {{- with $fastest.page }}
+            <div class="stats-record">
+                <span class="stats-record__label">最快平均配速（5–15 km）</span>
+                <span class="stats-record__value">{{ $fastestStr }} /km</span>
+                <a class="stats-record__link" href="{{ .RelPermalink }}">{{ .Title }}</a>
+            </div>
+            {{- end }}
+            {{- with $highest.page }}
+            <div class="stats-record">
+                <span class="stats-record__label">单次最大爬升</span>
+                <span class="stats-record__value">{{ $highest.elev }} m</span>
+                <a class="stats-record__link" href="{{ .RelPermalink }}">{{ .Title }}</a>
+            </div>
+            {{- end }}
+        </div>
+        <a class="stats-cta" href="{{ "/running/" | relLangURL }}">{{ partial "helper/icon" "run" }}查看全部跑步记录</a>
+    </section>
+
+    {{ partialCached "footer/footer" . }}
+{{ end }}

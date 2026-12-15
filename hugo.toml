@@ -1,20 +1,17 @@
 # =============================================================================
-#  站点基础配置  (Hugo + hugo-theme-stack v4)
-#  改完保存后，运行 hugo server -D 即可预览
+#  Runlog —— 日常跑步记录博客 (Hugo + hugo-theme-stack v4)
+#  本地预览：hugo server -D      发布：git push（推 main 后 GitHub Actions 自动构建）
 # =============================================================================
 
-# 部署后的站点地址（GitHub Pages 项目页）。
-# 仓库是 blogforlife/Runlog.github.io，不是 <用户名>.github.io，
-# 所以站点地址带一层子路径；末尾斜杠不能少。
+# 部署后的站点地址（GitHub Pages 项目页）。末尾斜杠不能少。
 # 本地预览时 `hugo server` 会自动改用 http://localhost:1313/，不用改这里。
-# GitHub Actions 部署时会用 --baseURL 覆盖为本仓库实际的 Pages 地址。
+# CI 里会用 actions/configure-pages 算出的实际地址覆盖它。
 baseURL = "https://blogforlife.github.io/Runlog.github.io/"
 
-# 站点标题、主题
-title = "我的博客"
+title = "Runlog"
 theme = "hugo-theme-stack"
 
-# 语言：中文博客。hasCJKLanguage = true 让摘要 / 字数统计按中日韩规则计算
+# 语言：中文。hasCJKLanguage = true 让摘要 / 字数统计按中日韩规则计算
 defaultContentLanguage = "zh"
 locale = "zh-cn"
 hasCJKLanguage = true
@@ -23,25 +20,31 @@ enableEmoji = true
 enableRobotsTXT = true
 summaryLength = 60
 
-# 首页 / 列表页分页，每页文章数
+# 首页 / 列表页分页，每页条数
 [pagination]
     pagerSize = 8
 
-# 文章永久链接：/p/<slug>/，独立页面（关于、归档…）：/<slug>/
+# 永久链接：跑步记录 /run/<slug>/，独立页面 /<slug>/
 [permalinks]
-    post = "/p/:slug/"
+    running = "/run/:slug/"
     page = "/:slug/"
 
-# 首页优先展示 post 目录下的文章
+# 首页列表展示哪些内容类型（跑步记录是主角）
 [params]
-    mainSections = ["post"]
+    mainSections = ["running"]
     rssFullContent = true
     favicon = "img/avatar.png"
+    description = "记录每一次出发：跑步日志、训练复盘与跑量统计。"
+
+    # 日期显示格式（Go 时间布局）。跑步记录精确到时分，因为晨跑/夜跑差别很大
+    [params.dateFormat]
+        published = "2006-01-02 15:04"
+        lastUpdated = "2006-01-02"
 
     # 侧边栏左上角的站点信息
     [params.sidebar]
-        emoji = "✍️"
-        subtitle = "记录学习、生活与思考"
+        emoji = "🏃"
+        subtitle = "把每一次出发都记下来"
         avatar = "img/avatar.png"
 
     # 页面右下角的站点小页脚
@@ -51,10 +54,10 @@ summaryLength = 60
 
     # 文章正文相关
     [params.article]
-        headingAnchor = true   # 标题旁显示可复制的锚点
-        math = false           # 需要写 LaTeX 公式时改成 true
+        headingAnchor = true
+        math = false
         toc = true             # 右侧显示目录
-        readingTime = true     # 显示阅读时长
+        readingTime = false    # 跑步记录用"距离/配速"就够，不显示阅读时长
 
         [params.article.license]
             enabled = true
@@ -66,7 +69,7 @@ summaryLength = 60
             { type = "search" },
             { type = "archives", params = { limit = 5 } },
             { type = "categories", params = { limit = 10 } },
-            { type = "tag-cloud", params = { limit = 10 } },
+            { type = "tag-cloud", params = { limit = 15 } },
         ]
         page = [{ type = "toc" }]
 
@@ -75,16 +78,16 @@ summaryLength = 60
         toggle = true
         default = "auto"
 
-    # 评论默认关闭；以后想开就改 enabled = true 并选一个 provider
+    # 评论默认关闭；想开就改 enabled = true 并选一个 provider
     [params.comments]
         enabled = false
         provider = "disqus"
 
-# 侧边栏左下角的小图标（社交链接）。想加微博 / 邮箱，再复制一段 [[menu.social]]
+# 侧边栏左下角的小图标（社交链接）
 [[menu.social]]
     identifier = "github"
     name = "GitHub"
-    url = "https://github.com/"
+    url = "https://github.com/blogforlife"
     [menu.social.params]
         icon = "brand-github"
         newTab = true

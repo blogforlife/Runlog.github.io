@@ -1,0 +1,5 @@
+{{- /* 站点自定义：把跑步记录的样式表塞进 <head> */ -}}
+{{- with resources.Get "css/run.css" -}}
+    {{- $css := . | minify | fingerprint -}}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
+{{- end -}}

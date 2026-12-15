@@ -1,0 +1,13 @@
+<!-- 列表里的紧凑跑步数据：10.02 km · 5'49" /km · ♥134 -->
+{{- $n := partial "run/parse" . -}}
+{{- if $n.hasData -}}
+<span class="run-inline">
+    <span class="run-inline__dist">{{ $n.distStr }} km</span>
+    <span class="run-inline__sep">·</span>
+    <span class="run-inline__pace">{{ $n.paceStr }} /km</span>
+    {{- with .Params.avg_hr }}
+    <span class="run-inline__sep">·</span>
+    <span class="run-inline__hr">♥ {{ . }}</span>
+    {{- end }}
+</span>
+{{- end -}}

@@ -1,115 +1,147 @@
-# 我的博客
+# Runlog · 跑步记录博客
 
-用 [Hugo](https://gohugo.io/) + [hugo-theme-stack](https://github.com/CaiJimmy/hugo-theme-stack) v4 搭的个人博客。
+一个用 Hugo + [hugo-theme-stack](https://github.com/CaiJimmy/hugo-theme-stack) 搭起来的个人跑步日志站：
+每条记录带距离、配速、心率、爬升、步频等数据，首页和统计页自动汇总跑量。
 
-## 环境
-
-| 依赖 | 版本 | 说明 |
-| --- | --- | --- |
-| Hugo extended | v0.172.3 | `winget install --id Hugo.Hugo.Extended -e`，主题要求 ≥ 0.157.0 |
-| Dart Sass | 1.109.0 | 在 `C:\Users\moonl\tools\dart-sass`（已加入用户 PATH），编译主题的 SCSS |
-
-> 打开新的终端后再执行下面的命令，新的 PATH 才会生效。验证：`hugo version` 和 `sass --version` 都有输出即可。
-
-## 常用命令
-
-```bash
-# 本地预览（含草稿），改文件自动刷新 → http://localhost:1313
-hugo server -D
-
-# 生成静态文件到 public/
-hugo --gc --minify
-
-# 新建一篇文章：content/post/文章名/index.md
-hugo new content post/文章名/index.md
-```
+- 线上地址：<https://blogforlife.github.io/Runlog.github.io/>
+- 仓库：<https://github.com/blogforlife/Runlog.github.io>
+- 发布方式：GitHub Actions 构建 + GitHub Pages 托管（推 `main` 即上线）
 
 ## 目录结构
 
 ```
-我的博客/
-├── hugo.toml                  # 站点配置（标题、菜单、侧边栏、组件都在这里）
+.
+├── hugo.toml                      # 站点配置（标题、菜单、侧栏、日期格式、永久链接）
 ├── content/
-│   ├── _index.md              # 首页（只用来挂"主页"菜单项）
-│   ├── post/                  # 文章，每篇一个文件夹
-│   │   ├── hello-world/
-│   │   │   ├── index.md
-│   │   │   └── cover.jpg      # 封面图
-│   │   └── hugo-stack-setup/
-│   ├── page/                  # 独立页面：关于 / 归档 / 搜索
-│   │   ├── about/
-│   │   ├── archives/
-│   │   └── search/
-│   └── categories/            # 分类卡片（颜色、描述）
-├── assets/img/avatar.png      # 侧边栏头像 + favicon
-├── themes/hugo-theme-stack/   # 主题（git 子模块，锁定 v4.0.4）
-└── public/                    # 构建产物，已在 .gitignore 里
+│   ├── _index.md                  # 首页
+│   ├── running/                   # 跑步记录（相当于文章区）
+│   │   └── <日期>-<类型>/index.md
+│   ├── categories/                # 训练类型（带颜色）
+│   │   └── 轻松跑|恢复跑|节奏跑|间歇跑|长距离|越野跑|比赛日/
+│   └── page/
+│       ├── stats/index.md         # 跑量统计（layout: stats）
+│       ├── about/index.md         # 关于
+│       ├── archives/index.md      # 归档
+│       └── search/index.md        # 搜索
+├── layouts/                       # 覆盖主题的模板
+│   ├── _partials/run/parse.html   # 把 front matter 算成配速/时长
+│   ├── _partials/run/card.html    # 单条记录顶部的数据卡
+│   ├── _partials/run/inline.html  # 列表里的紧凑数据行
+│   ├── _partials/article/components/{content,details}.html
+│   ├── _partials/article-list/compact.html
+│   ├── _partials/head/custom.html # 引入 assets/css/run.css
+│   └── page/stats.html            # 跑量统计页
+├── assets/
+│   ├── css/run.css                # 数据卡 / 统计页样式（含暗色适配）
+│   ├── icons/{run,chart}.svg      # 侧栏图标
+│   └── img/avatar.png
+├── scripts/new_run.py             # 新建一条记录的脚手架
+└── themes/hugo-theme-stack/       # 主题（git submodule，v4.0.4）
 ```
 
-## 写一篇新文章
+## 写一条新记录
 
 ```bash
-hugo new content post/我的第一篇笔记/index.md
+python scripts/new_run.py -t easy -d 10.02 -D 58:20 --hr 134 --max-hr 149 \
+    --elevation 30 --cadence 178 --rpe 4 -w "小雨 6℃" -r "小区外环" -s 飞马41
 ```
 
-front matter 常用字段：
+参数说明（`-t`、`-d`、`-D` 必填）：
+
+| 参数 | 含义 | 示例 |
+| --- | --- | --- |
+| `-t / --type` | 训练类型，决定分类与默认标题 | `easy` `recovery` `tempo` `interval` `long` `trail` `race` |
+| `-d / --distance` | 距离 km | `10.02` |
+| `-D / --duration` | 用时（`分:秒` 或 `时:分:秒`） | `58:20`、`1:58:40` |
+| `--hr / --max-hr` | 平均 / 最高心率 | `134` / `149` |
+| `--elevation` | 累计爬升 m | `30` |
+| `--cadence` | 平均步频 | `178` |
+| `--rpe` | 主观强度 1–10 | `4` |
+| `-w / --weather` | 天气 | `小雨 6℃` |
+| `-r / --route` | 路线 | `小区外环` |
+| `-s / --shoes` | 跑鞋 | `飞马41` |
+| `--tags` | 标签，逗号分隔 | `有氧,晨跑` |
+| `--title / --desc` | 自定义标题 / 摘要 | |
+| `--date / --time` | 训练日期、出发时间 | `2026-12-10` / `07:30` |
+| `--list-types` | 列出可用类型 | |
+| `--dry-run` | 只打印不写文件 | |
+| `--force` | 覆盖已存在的同名文件 | |
+
+生成后编辑 `content/running/<目录>/index.md` 的正文即可。也可以照抄一条已有记录手写，
+**注意 `date` 必须带时区**（`2026-12-10T07:30:00+08:00`），否则 Hugo 会报
+`the "date" front matter field is not a parsable date`。
+
+### front matter 字段
 
 ```yaml
 ---
-title: 文章标题
-description: 摘要，显示在列表卡片和搜索结果里
-date: 2026-12-15
-slug: my-first-note        # 决定链接：/p/my-first-note/
-image: cover.jpg           # 封面图，放在同目录，相对路径
-categories: [技术]
-tags: [Hugo, 笔记]
-toc: true                  # 右侧目录，默认跟随 hugo.toml 的 params.article.toc
-draft: true                # 草稿：hugo server -D 才显示，构建时跳过
+title: 小雨里的 10 公里有氧跑
+description: 一句话摘要，会显示在列表和卡片上
+date: 2026-12-10T07:30:00+08:00
+slug: 2026-12-10-easy-rain-10k      # 决定永久链接 /run/<slug>/
+distance: 10.02                     # km
+duration: "58:20"                   # 分:秒 或 时:分:秒
+avg_hr: 134
+max_hr: 149
+elevation: 30                       # m
+cadence: 178                        # 步/分
+rpe: 4                              # 主观强度 1–10
+weather: 小雨 6℃
+route: 小区外环
+shoes: 飞马41
+categories: [轻松跑]                 # 训练类型，可多项
+tags: [有氧, 晨跑]
 ---
 ```
 
-## 想改哪里
+`distance` 和 `duration` 是数据卡和统计页的基础，缺了这两个字段就只按普通文章样式显示；
+其它字段缺了对应格子会自动隐藏。
 
-| 想做的事情 | 位置 |
-| --- | --- |
-| 站点标题、副标题、头像 | `hugo.toml` → `title`、`[params.sidebar]` |
-| 首页右侧组件（搜索/归档/分类/标签云） | `hugo.toml` → `[params.widgets].homepage` |
-| 左侧菜单项 | 对应页面的 front matter 里 `menu.main`（权重越小越靠上） |
-| 社交图标 | `hugo.toml` → `[[menu.social]]` |
-| 深色模式默认值 | `hugo.toml` → `[params.colorScheme]`，`auto` / `light` / `dark` |
-| 开评论 | `hugo.toml` → `[params.comments]`，`enabled = true` 并填 provider 参数 |
-| 分类卡片的颜色 | `content/categories/<分类>/_index.md` → `style.background` |
+## 跑量统计页
 
-## 上线（已接好 GitHub Pages 自动部署）
+`/stats/` 每次构建时按当前内容自动重算，不需要手动维护：
 
-仓库：<https://github.com/blogforlife/Runlog.github.io>
-站点：<https://blogforlife.github.io/Runlog.github.io/>
+- 概览：累计里程、次数、平均配速（总时长 ÷ 总里程）、累计小时、累计爬升、加权平均心率
+- 月度柱状图：从最早记录所在月排到本月（最多 12 个月，空月留 3% 高的桩）
+- 按月明细表：次数 / 里程 / 时长 / 平均配速
+- 训练类型分布：按分类颜色画进度条
+- 单次之最：最长单次、5–15 km 区间内最快平均配速、单次最大爬升
 
-这个仓库名不是 `<用户名>.github.io`，属于「项目页」，地址带一层子路径，所以 `hugo.toml` 里的 `baseURL` 是本项目的完整地址。CI 里会用 `actions/configure-pages` 算出的实际地址覆盖它，所以以后**改仓库名只要改 `hugo.toml` 的 `baseURL`**，工作流不用动。
-
-日常发布就一句话：
+## 本地预览
 
 ```bash
-git add -A && git commit -m "更新文章" && git push
+hugo server            # 打开 http://127.0.0.1:1313/Runlog.github.io/
 ```
 
-推送到 `main` 后 [.github/workflows/hugo.yaml](<.github/workflows/hugo.yaml>) 会自动：装 Hugo extended + Dart Sass → 构建 → 发布到 Pages，大约 1 分钟。也可以在仓库 Actions 页面手动 `Run workflow`。
+因为线上是 `https://blogforlife.github.io/Runlog.github.io/` 这种**子路径**站点，
+本地预览也带同样的前缀，根路径 `/` 会 404，这是正常的。
+只想看内容可加 `--baseURL http://127.0.0.1:1313/`。
 
-要点：
-- 仓库的 **Settings → Pages → Build and deployment → Source 必须选 GitHub Actions**（已开启）。`GITHUB_TOKEN` 无权创建 Pages 站点，所以工作流里不靠 `enablement` 自动开，缺这一步会在 `Setup Pages` 步骤报 `Resource not accessible by integration`
-- 主题是子模块，工作流里 `submodules: recursive` 必选
-- 想换自定义域名：在仓库 Settings → Pages 填域名，再改 `hugo.toml` 的 `baseURL`
-
-## 主题维护
-
-主题是 git 子模块，不在本仓库里重复存储：
+构建产物检查：
 
 ```bash
-# 新机器上拉代码时带上主题
-git clone --recursive <仓库地址>
-
-# 升级主题
-cd themes/hugo-theme-stack && git fetch --tags && git checkout v4.x.x && cd ../..
+hugo --gc --minify
 ```
 
-改完 `hugo.toml` 或主题后记得 `hugo --gc --minify` 重新生成。
+## 发布
+
+```bash
+git add -A
+git commit -m "新增一条记录：..."
+git push
+```
+
+推到 `main` 后 `.github/workflows/hugo.yaml` 会自动：装 Hugo extended + Dart Sass →
+`hugo --gc --minify --baseURL <Pages 地址>/` → 上传 artifact → 部署到 GitHub Pages。
+构建历史看仓库的 Actions 页签（Pages 用 `build_type=workflow`，所以 Settings → Pages 的
+Build and deployment 显示为 GitHub Actions，没有单独的 Pages 构建日志）。
+
+## 维护备注
+
+- 主题是 git submodule。克隆时用 `git clone --recurse-submodules`，或事后 `git submodule update --init --recursive`。
+- 主题升级：`git -C themes/hugo-theme-stack fetch --tags && git -C themes/hugo-theme-stack checkout <tag>`，再提交 submodule 指针。
+- 站点覆盖了主题的 `article/components/details.html`、`article/components/content.html`、
+  `article-list/compact.html`。以后升级主题若这几个文件结构变了，需要把新逻辑同步进站点版本，
+  否则列表数据行或记录页数据卡可能对不上。
+- 暗色模式：`assets/css/run.css` 里用 `--run-accent`（亮色 `#0e7490` / 暗色 `#67e8f9`）单独配色，
+  因为主题的 `--accent-color` 在暗色下是近白色，数字会糊。

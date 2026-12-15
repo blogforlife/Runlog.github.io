@@ -1,0 +1,70 @@
+<!-- 单条跑步记录顶部的数据卡片：距离 / 配速 / 用时 + 心率等细项 -->
+{{- $n := partial "run/parse" . -}}
+{{- if $n.hasData -}}
+{{- $rpeLabels := dict "1" "很轻松" "2" "很轻松" "3" "轻松" "4" "轻松" "5" "中等" "6" "中等" "7" "吃力" "8" "吃力" "9" "极限" "10" "极限" -}}
+<div class="run-card">
+    <div class="run-card__hero">
+        <div class="run-card__stat">
+            <span class="run-card__value">{{ $n.distStr }}</span>
+            <span class="run-card__label">距离 km</span>
+        </div>
+        <div class="run-card__stat run-card__stat--primary">
+            <span class="run-card__value">{{ $n.paceStr }}</span>
+            <span class="run-card__label">配速 /km</span>
+        </div>
+        <div class="run-card__stat">
+            <span class="run-card__value">{{ $n.durStr }}</span>
+            <span class="run-card__label">用时</span>
+        </div>
+        <div class="run-card__stat run-card__stat--muted">
+            <span class="run-card__value">{{ $n.speedStr }}</span>
+            <span class="run-card__label">时速 km/h</span>
+        </div>
+    </div>
+
+    <dl class="run-card__grid">
+        {{- with .Params.avg_hr }}
+        <div>
+            <dt>平均心率</dt>
+            <dd>{{ . }}{{ with $.Params.max_hr }} <span class="run-card__hint">最高 {{ . }}</span>{{ end }}</dd>
+        </div>
+        {{- end }}
+        {{- with .Params.elevation }}
+        <div>
+            <dt>累计爬升</dt>
+            <dd>{{ . }} m</dd>
+        </div>
+        {{- end }}
+        {{- with .Params.cadence }}
+        <div>
+            <dt>平均步频</dt>
+            <dd>{{ . }} 步/分</dd>
+        </div>
+        {{- end }}
+        {{- with .Params.rpe }}
+        <div>
+            <dt>主观强度</dt>
+            <dd>RPE {{ . }}{{ with index $rpeLabels (string .) }} <span class="run-card__hint">{{ . }}</span>{{ end }}</dd>
+        </div>
+        {{- end }}
+        {{- with .Params.weather }}
+        <div>
+            <dt>天气</dt>
+            <dd>{{ . }}</dd>
+        </div>
+        {{- end }}
+        {{- with .Params.route }}
+        <div>
+            <dt>路线</dt>
+            <dd>{{ . }}</dd>
+        </div>
+        {{- end }}
+        {{- with .Params.shoes }}
+        <div>
+            <dt>跑鞋</dt>
+            <dd>{{ . }}</dd>
+        </div>
+        {{- end }}
+    </dl>
+</div>
+{{- end -}}

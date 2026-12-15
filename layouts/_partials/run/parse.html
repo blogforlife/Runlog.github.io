@@ -1,0 +1,64 @@
+{{- /*
+ 解析一条跑步记录的 front matter，返回统一数据结构，供卡片 / 列表 / 统计页复用。
+
+ 用法：{{ $n := partial "run/parse" $page }}
+ 返回 dict：
+   dist     float  距离 km
+   distStr  string "10.02"
+   sec      int    总秒数
+   durStr   string "58:20" / "1:58:40"
+   paceSec  int    平均配速（秒/km）
+   paceStr  string "5'49\""
+   speedStr string "10.3" km/h
+   weekday  string "周四"
+   hasData  bool
+*/ -}}
+{{- $p := . -}}
+{{- $dist := float (default 0 $p.Params.distance) -}}
+{{- $raw := string (default "" $p.Params.duration) -}}
+{{- $parts := split $raw ":" -}}
+{{- $sec := 0 -}}
+{{- if eq (len $parts) 3 -}}
+    {{- $sec = add (mul (int (index $parts 0)) 3600) (mul (int (index $parts 1)) 60) (int (index $parts 2)) -}}
+{{- else if eq (len $parts) 2 -}}
+    {{- $sec = add (mul (int (index $parts 0)) 60) (int (index $parts 1)) -}}
+{{- end -}}
+
+{{- $paceSec := 0 -}}
+{{- $paceStr := "—" -}}
+{{- if and (gt $sec 0) (gt $dist 0.0) -}}
+    {{- $paceSec = int (math.Round (div (float $sec) $dist)) -}}
+    {{- $paceStr = printf "%d'%02d\"" (div $paceSec 60) (mod $paceSec 60) -}}
+{{- end -}}
+
+{{- $durStr := "—" -}}
+{{- if gt $sec 0 -}}
+    {{- $h := div $sec 3600 -}}
+    {{- $m := div (mod $sec 3600) 60 -}}
+    {{- $s := mod $sec 60 -}}
+    {{- if gt $h 0 -}}
+        {{- $durStr = printf "%d:%02d:%02d" $h $m $s -}}
+    {{- else -}}
+        {{- $durStr = printf "%d:%02d" $m $s -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $speedStr := "—" -}}
+{{- if gt $sec 0 -}}
+    {{- $speedStr = printf "%.1f" (div (mul $dist 3600.0) (float $sec)) -}}
+{{- end -}}
+
+{{- $weekdays := dict "Monday" "周一" "Tuesday" "周二" "Wednesday" "周三" "Thursday" "周四" "Friday" "周五" "Saturday" "周六" "Sunday" "周日" -}}
+{{- $weekday := index $weekdays ($p.Date.Weekday.String) -}}
+
+{{- return (dict
+    "dist" $dist
+    "distStr" (printf "%.2f" $dist)
+    "sec" $sec
+    "durStr" $durStr
+    "paceSec" $paceSec
+    "paceStr" $paceStr
+    "speedStr" $speedStr
+    "weekday" $weekday
+    "hasData" (gt $dist 0.0)
+) -}}

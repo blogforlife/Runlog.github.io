@@ -1,0 +1,414 @@
+/* ==========================================================================
+   跑步记录样式：单条记录的数据卡片、列表里的紧凑数据、跑量统计页
+   颜色全部走主题变量，因此亮色 / 暗色模式自动跟随
+   ========================================================================== */
+
+/* 跑步数据专用强调色：主题的 --accent-color 在暗色下会变成近白，
+   用在数字上会糊成一片，所以单独定一套 */
+:root {
+    --run-accent: #0e7490;
+    --run-accent-soft: rgba(14, 116, 144, 0.12);
+}
+
+[data-scheme="dark"] {
+    --run-accent: #67e8f9;
+    --run-accent-soft: rgba(103, 232, 249, 0.14);
+}
+
+/* ---------- 单条记录：数据卡片 ---------- */
+.run-card {
+    background: var(--card-background);
+    border-radius: var(--card-border-radius);
+    padding: var(--card-padding);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    margin-bottom: 1.8em;
+}
+
+.run-card__hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 2.2rem;
+    margin-bottom: 1.15rem;
+}
+
+.run-card__stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.run-card__value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--body-text-color);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+}
+
+.run-card__stat--primary .run-card__value {
+    color: var(--run-accent);
+    font-size: 2rem;
+}
+
+.run-card__stat--muted .run-card__value {
+    font-size: 1.3rem;
+    color: var(--card-text-color-secondary);
+}
+
+.run-card__label {
+    margin-top: 0.3rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--card-text-color-tertiary);
+}
+
+.run-card__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 0.9rem 1.2rem;
+    margin: 0;
+    padding: 1rem 0 0;
+    border-top: 1px solid var(--card-separator-color);
+}
+
+.run-card__grid dt {
+    margin: 0 0 0.2rem;
+    font-size: 0.74rem;
+    color: var(--card-text-color-tertiary);
+}
+
+.run-card__grid dd {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--card-text-color-main);
+}
+
+.run-card__hint {
+    font-weight: 400;
+    color: var(--card-text-color-secondary);
+    font-size: 0.85em;
+}
+
+/* ---------- 列表：紧凑数据 ---------- */
+.run-inline {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--card-text-color-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.run-inline__dist {
+    color: var(--run-accent);
+    font-weight: 700;
+}
+
+.run-inline__sep {
+    opacity: 0.4;
+}
+
+.article-meta .run-inline {
+    margin-top: 0;
+}
+
+/* ---------- 跑量统计页 ---------- */
+.stats-header {
+    margin-bottom: 1.6rem;
+}
+
+.stats-lead {
+    margin: 0.5rem 0 0;
+    color: var(--card-text-color-secondary);
+    font-size: 0.95rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stats-cell {
+    background: var(--card-background);
+    border-radius: var(--card-border-radius);
+    padding: 1.1rem 1.2rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.stats-cell__value {
+    display: block;
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--run-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-cell__unit {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--card-text-color-secondary);
+    margin-left: 0.15em;
+}
+
+.stats-cell__label {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.76rem;
+    color: var(--card-text-color-tertiary);
+}
+
+.stats-section {
+    margin-bottom: 2.2rem;
+}
+
+.stats-section > .section-title {
+    margin-bottom: 0.9rem;
+}
+
+/* 月度柱状图 */
+.stats-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.45rem;
+    min-height: 170px;
+    padding: 1rem 1rem 0.6rem;
+    background: var(--card-background);
+    border-radius: var(--card-border-radius);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.stats-chart__col {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    height: 150px;
+    gap: 0.25rem;
+}
+
+.stats-chart__bar {
+    width: 100%;
+    max-width: 34px;
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(180deg, var(--run-accent) 0%, color-mix(in srgb, var(--run-accent) 40%, transparent) 100%);
+    min-height: 3px;
+    transition: opacity 0.2s ease;
+}
+
+.stats-chart__col:hover .stats-chart__bar {
+    opacity: 0.75;
+}
+
+.stats-chart__val {
+    font-size: 0.66rem;
+    color: var(--card-text-color-tertiary);
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-chart__label {
+    font-size: 0.68rem;
+    color: var(--card-text-color-tertiary);
+    white-space: nowrap;
+}
+
+/* 月度明细表 */
+.stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.stats-table th,
+.stats-table td {
+    padding: 0.6rem;
+    border-bottom: 1px solid var(--card-separator-color);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-table th:first-child,
+.stats-table td:first-child {
+    text-align: left;
+    padding-left: 0;
+}
+
+.stats-table th {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--card-text-color-tertiary);
+    border-bottom-width: 1px;
+}
+
+.stats-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.stats-table tbody tr:hover td {
+    background: var(--card-background-selected);
+}
+
+/* 训练类型分布 */
+.stats-cats {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.stats-cat {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 0.8rem;
+    row-gap: 0.35rem;
+    align-items: center;
+}
+
+.stats-cat__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--card-text-color-main);
+}
+
+.stats-cat__dot {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    flex: none;
+}
+
+.stats-cat__num {
+    font-size: 0.86rem;
+    color: var(--card-text-color-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-cat__track {
+    grid-column: 1 / -1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--card-separator-color);
+    overflow: hidden;
+}
+
+.stats-cat__fill {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+}
+
+/* 单次之最 */
+.stats-records {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem;
+}
+
+.stats-record {
+    background: var(--card-background);
+    border-radius: var(--card-border-radius);
+    padding: 0.95rem 1.1rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.stats-record__label {
+    font-size: 0.74rem;
+    color: var(--card-text-color-tertiary);
+}
+
+.stats-record__value {
+    display: block;
+    margin: 0.25rem 0 0.1rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--card-text-color-main);
+}
+
+.stats-record__link {
+    font-size: 0.8rem;
+    color: var(--card-text-color-secondary);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--card-separator-color);
+}
+
+.stats-record__link:hover {
+    color: var(--accent-color);
+}
+
+.stats-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.6rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    background: var(--accent-color);
+    color: var(--accent-color-text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.stats-cta .icon {
+    width: 1.05em;
+    height: 1.05em;
+}
+
+.stats-cta:hover {
+    background: var(--accent-color-darker);
+}
+
+/* ---------- 暗色模式：换掉阴影，改用描边 ---------- */
+[data-scheme="dark"] .run-card,
+[data-scheme="dark"] .stats-cell,
+[data-scheme="dark"] .stats-chart,
+[data-scheme="dark"] .stats-record {
+    box-shadow: none;
+    border: 1px solid var(--card-separator-color);
+}
+
+/* ---------- 手机 ---------- */
+@media (max-width: 767px) {
+    .run-card__hero {
+        gap: 0.9rem 1.4rem;
+    }
+
+    .run-card__value {
+        font-size: 1.5rem;
+    }
+
+    .run-card__stat--primary .run-card__value {
+        font-size: 1.7rem;
+    }
+
+    .stats-chart {
+        gap: 0.3rem;
+        padding: 0.8rem 0.6rem 0.5rem;
+    }
+
+    .stats-chart__col {
+        height: 120px;
+    }
+
+    .stats-chart__label {
+        transform: rotate(-45deg);
+        transform-origin: center;
+        margin-bottom: -0.6rem;
+    }
+
+    .stats-table {
+        font-size: 0.85rem;
+    }
+
+    .stats-table th,
+    .stats-table td {
+        padding: 0.5rem 0.35rem;
+    }
+}
