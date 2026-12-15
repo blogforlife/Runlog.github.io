@@ -52,11 +52,13 @@ jobs:
         env:
           SASS_VERSION: 1.109.0
         run: |
-          # Hugo 0.148+ 起 extended 版不再内置 libsass，主题的 SCSS 需要独立安装 Dart Sass
+          # Hugo 0.148+ 起 extended 版不再内置 libsass，主题的 SCSS 需要独立安装 Dart Sass。
+          # 注意：sass 是个依赖同目录 src/dart 的启动脚本，必须整目录解压后加入 PATH，
+          # 只把 sass 单个文件拷到 /usr/local/bin 会报 "exec: /usr/local/bin/src/dart: not found"
           curl -sSL "https://github.com/sass/dart-sass/releases/download/${SASS_VERSION}/dart-sass-${SASS_VERSION}-linux-x64.tar.gz" -o /tmp/sass.tar.gz
-          tar -xzf /tmp/sass.tar.gz -C /tmp
-          sudo install -m 755 /tmp/dart-sass/sass /usr/local/bin/sass
-          sass --version
+          sudo tar -xzf /tmp/sass.tar.gz -C /opt
+          echo "/opt/dart-sass" >> "$GITHUB_PATH"
+          /opt/dart-sass/sass --version
 
       - name: Build with Hugo
         env:
