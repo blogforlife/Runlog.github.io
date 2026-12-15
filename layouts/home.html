@@ -1,0 +1,29 @@
+{{ define "main" }}
+    {{- $paginator := partial "helper/paginator.html" . -}}
+
+    {{- if $paginator.Pages }}
+    <section class="article-list">
+        {{ range $index, $element := $paginator.Pages }}
+            {{ partial "article-list/default" . }}
+        {{ end }}
+    </section>
+
+    {{- partial "pagination.html" . -}}
+    {{- else }}
+    <div class="empty-state">
+        <p class="empty-state__title">还没有跑步记录</p>
+        <p class="empty-state__text">
+            第一次跑完就可以写下来。用脚本生成一条：<br>
+            <code class="empty-state__code">python scripts/new_run.py -t easy -d 10 -D 58:20 --hr 135</code><br>
+            也可以直接照着 <code class="empty-state__code">README.md</code> 里的字段表手写一条。
+        </p>
+        <a class="stats-cta" href="{{ "/stats/" | relLangURL }}">{{ partial "helper/icon" "chart" }}看跑量统计</a>
+    </div>
+    {{- end }}
+
+    {{- partial "footer/footer" . -}}
+{{ end }}
+
+{{ define "right-sidebar" }}
+    {{ partial "sidebar/right.html" (dict "Context" . "Scope" "homepage") }}
+{{ end }}

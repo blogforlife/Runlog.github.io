@@ -412,3 +412,41 @@
         padding: 0.5rem 0.35rem;
     }
 }
+
+/* 空状态：还没有记录时首页 / 统计页的提示卡片 */
+.empty-state {
+    background: var(--card-background);
+    border-radius: var(--card-border-radius);
+    box-shadow: var(--shadow-l1);
+    padding: calc(var(--card-padding) + 10px) var(--card-padding);
+    text-align: center;
+}
+
+[data-scheme="dark"] .empty-state {
+    box-shadow: none;
+    border: 1px solid var(--card-separator-color);
+}
+
+.empty-state__title {
+    margin: 0 0 10px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--card-text-color-main);
+}
+
+.empty-state__text {
+    margin: 0;
+    line-height: 1.9;
+    color: var(--card-text-color-secondary);
+}
+
+.empty-state__code {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--body-background);
+    font-family: var(--code-font-family);
+    font-size: 0.9rem;
+    color: var(--card-text-color-main);
+}

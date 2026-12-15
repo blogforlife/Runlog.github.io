@@ -72,7 +72,7 @@
     {{- /* ---------- 训练类型分布 ---------- */ -}}
     {{- $cats := slice -}}
     {{- $catsTotal := 0.0 -}}
-    {{- with site.GetPage "taxonomyTerm" "categories" -}}
+    {{- with site.GetPage "/categories" -}}
         {{- range .Pages -}}
             {{- if .Pages -}}
                 {{- $dist := 0.0 -}}
@@ -92,6 +92,16 @@
         <h2 class="section-title">{{ .Title }}</h2>
         {{ with .Description }}<p class="stats-lead">{{ . }}</p>{{ end }}
     </header>
+
+    {{- if not $runs }}
+    <div class="empty-state">
+        <p class="empty-state__title">还没有可统计的跑步记录</p>
+        <p class="empty-state__text">
+            写下第一条记录后，这里会自动算出累计跑量、平均配速和每月的训练分布。<br>
+            <code class="empty-state__code">python scripts/new_run.py -t easy -d 10 -D 58:20 --hr 135</code>
+        </p>
+    </div>
+    {{- else }}
 
     {{- /* ---------- 概览 ---------- */ -}}
     <div class="stats-grid">
@@ -246,6 +256,8 @@
         </div>
         <a class="stats-cta" href="{{ "/running/" | relLangURL }}">{{ partial "helper/icon" "run" }}查看全部跑步记录</a>
     </section>
+
+    {{- end }}
 
     {{ partialCached "footer/footer" . }}
 {{ end }}
