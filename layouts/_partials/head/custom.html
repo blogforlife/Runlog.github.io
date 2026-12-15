@@ -1,5 +1,7 @@
-{{- /* 站点自定义：把跑步记录的样式表塞进 <head> */ -}}
+{{- /* 站点自定义：跑步记录样式表 + 不蒜子访问统计 */ -}}
 {{- with resources.Get "css/run.css" -}}
     {{- $css := . | minify | fingerprint -}}
     <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
 {{- end -}}
+{{- /* 不蒜子：本页 PV/UV 与全站 PV/UV。用 https 显式地址，避免 https 页面下的混合内容被拦 */ -}}
+<script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>

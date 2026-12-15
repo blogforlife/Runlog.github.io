@@ -57,7 +57,7 @@ summaryLength = 60
         headingAnchor = true
         math = false
         toc = true             # 右侧显示目录
-        readingTime = false    # 跑步记录用"距离/配速"就够，不显示阅读时长
+        readingTime = true     # 标题下显示"阅读时长: N 分钟"（与参考站点一致）
 
         [params.article.license]
             enabled = true

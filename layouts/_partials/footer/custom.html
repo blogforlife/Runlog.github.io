@@ -1,0 +1,26 @@
+{{- /* 访问统计显隐控制：不蒜子服务不可用时不显示"—"，避免页脚出现坏掉的计数器 */ -}}
+<script>
+(function () {
+    var section = document.querySelector('.visitor-stats');
+    if (!section) { return; }
+    var ids = ['busuanzi_value_site_pv', 'busuanzi_value_site_uv',
+               'busuanzi_value_page_pv', 'busuanzi_value_page_uv'];
+    var tries = 0;
+    function check() {
+        var filled = ids.some(function (id) {
+            var el = document.getElementById(id);
+            return el && /^\d+$/.test(el.textContent.trim());
+        });
+        if (filled) {
+            section.dataset.state = 'ready';
+            return;
+        }
+        if (++tries > 20) {
+            section.dataset.state = 'empty';
+            return;
+        }
+        setTimeout(check, 300);
+    }
+    setTimeout(check, 400);
+})();
+</script>

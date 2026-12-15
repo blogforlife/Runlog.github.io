@@ -1,0 +1,32 @@
+{{- $ThemeVersion := "4.0.4" -}}
+<footer class="site-footer">
+    <section class="copyright">
+        &copy;
+        {{ if and (.Site.Params.footer.since) (ne .Site.Params.footer.since (int (now.Format "2006"))) }}
+            {{ .Site.Params.footer.since }} -
+        {{ end }}
+        {{ now.Format "2006" }} {{ default .Site.Title .Site.Copyright }}
+    </section>
+
+    <section class="visitor-stats" data-state="pending">
+        {{- if eq .Kind "page" }}
+            <span class="visitor-stats__item">本文总阅读量 <span id="busuanzi_value_page_pv">—</span> 次</span>
+            <span class="visitor-stats__item">本文总访客量 <span id="busuanzi_value_page_uv">—</span> 人</span>
+        {{- end }}
+        <span class="visitor-stats__item">本站总访问量 <span id="busuanzi_value_site_pv">—</span> 次</span>
+        <span class="visitor-stats__item">本站总访客数 <span id="busuanzi_value_site_uv">—</span> 人</span>
+    </section>
+
+    <section class="powerby">
+        {{ with .Site.Params.footer.customText }}
+            {{ . | safeHTML }} <br/>
+        {{ end }}
+
+        {{- $Generator := `<a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a>` -}}
+        {{- $Theme := printf `<b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="%s">Stack</a></b>` $ThemeVersion -}}
+        {{- $DesignedBy := `<a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a>` -}}
+
+        {{ T "footer.builtWith" (dict "Generator" $Generator) | safeHTML }} <br />
+        {{ T "footer.designedBy" (dict "Theme" $Theme "DesignedBy" $DesignedBy) | safeHTML }}
+    </section>
+</footer>

@@ -450,3 +450,34 @@
     font-size: 0.9rem;
     color: var(--card-text-color-main);
 }
+
+/* ===== 页脚访问统计（不蒜子） ===== */
+.visitor-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    justify-content: center;
+    margin-top: 8px;
+    font-size: 1.3rem;
+    color: var(--card-text-color-tertiary);
+    line-height: 1.8;
+}
+
+.visitor-stats__item {
+    white-space: nowrap;
+}
+
+.visitor-stats__item span {
+    color: var(--card-text-color-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 计数有值才显示：不蒜子服务异常时整行隐藏，不留"—" */
+.visitor-stats[data-state="pending"],
+.visitor-stats[data-state="empty"] {
+    display: none;
+}
+
+.visitor-stats[data-state="ready"] {
+    display: flex;
+}
