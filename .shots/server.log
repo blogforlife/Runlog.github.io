@@ -1,0 +1,24 @@
+nohup: ignoring input
+Watching for changes in D:/我的博客/assets/{css,icons,img}, D:/我的博客/content/{categories,page,running}, D:/我的博客/layouts/{_partials,page}, D:/我的博客/themes/hugo-theme-stack/archetypes, D:/我的博客/themes/hugo-theme-stack/assets/{icons,scss,ts}, D:/我的博客/themes/hugo-theme-stack/data, D:/我的博客/themes/hugo-theme-stack/i18n, D:/我的博客/themes/hugo-theme-stack/layouts/{_markup,_partials,_shortcodes,page}
+Watching for config changes in D:\我的博客\hugo.toml, D:\我的博客\themes\hugo-theme-stack\config\_default
+Start building sites … 
+hugo v0.172.3-d01456ef2be475d6b4d8e23d76ae968609ce959a windows/amd64 BuildDate=2026-12-14T14:23:56Z VendorInfo=gohugoio
+
+WARN  deprecated: Using .Params.description in template "D:\\我的博客\\themes\\hugo-theme-stack\\layouts\\list.html" to get the description front matter field was deprecated in Hugo 0.169.0 and will be removed in a future release. Use .Description instead.
+
+                  │ ZH 
+──────────────────┼────
+ Pages            │ 55 
+ Paginator pages  │  2 
+ Non-page files   │  0 
+ Static files     │  0 
+ Processed images │  0 
+ Aliases          │ 18 
+ Cleaned          │  0 
+
+Built in 723 ms
+Environment: "development"
+Serving pages from disk
+Running in Fast Render Mode. For full rebuilds on change: hugo server --disableFastRender
+Web Server is available at http://localhost:1313/Runlog.github.io/ (bind address 127.0.0.1) 
+Press Ctrl+C to stop

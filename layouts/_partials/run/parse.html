@@ -18,10 +18,20 @@
 {{- $raw := string (default "" $p.Params.duration) -}}
 {{- $parts := split $raw ":" -}}
 {{- $sec := 0 -}}
-{{- if eq (len $parts) 3 -}}
-    {{- $sec = add (mul (int (index $parts 0)) 3600) (mul (int (index $parts 1)) 60) (int (index $parts 2)) -}}
-{{- else if eq (len $parts) 2 -}}
-    {{- $sec = add (mul (int (index $parts 0)) 60) (int (index $parts 1)) -}}
+{{- $n := len $parts -}}
+{{- range $i, $part := $parts -}}
+    {{- /* 去掉前导零再转换：模板函数 int 按 0 进制解析，"09" 会报错（旧记录格式 1:09:48） */ -}}
+    {{- $digits := replaceRE "^0+" "" $part -}}
+    {{- $v := 0 -}}
+    {{- if $digits -}}
+        {{- $v = int $digits -}}
+    {{- end -}}
+    {{- $exp := sub (sub $n 1) $i -}}
+    {{- $mult := 1 -}}
+    {{- range seq $exp -}}
+        {{- $mult = mul $mult 60 -}}
+    {{- end -}}
+    {{- $sec = add $sec (mul $v $mult) -}}
 {{- end -}}
 
 {{- $paceSec := 0 -}}
