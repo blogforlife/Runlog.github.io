@@ -19,6 +19,10 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+# Windows 控制台默认 GBK，中文提示会变乱码
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 # 画布（viewBox 单位 = px 的 1/1，靠 CSS 缩放）
 W, H = 640, 420
 PAD = 34
@@ -39,18 +43,24 @@ def haversine(a: tuple[float, float], b: tuple[float, float]) -> float:
     return 2 * r * math.asin(math.sqrt(h))
 
 
-def read_gpx(path: Path) -> list[tuple[float, float]]:
+def read_gpx(path: Path) -> tuple[list[tuple[float, float]], str | None]:
+    """返回 (轨迹点, 首个时间戳)。时间戳用来匹配当天的记录。"""
     ns = {"g": "http://www.topografix.com/GPX/1/1"}
     root = ET.parse(path).getroot()
     pts: list[tuple[float, float]] = []
+    first_time: str | None = None
     for node in root.findall(".//g:trkpt", ns) or root.findall(".//{*}trkpt"):
         try:
             pts.append((float(node.get("lat")), float(node.get("lon"))))
         except (TypeError, ValueError):
             continue
+        if first_time is None:
+            t = node.find("g:time", ns) or node.find("{*}time")
+            if t is not None and t.text:
+                first_time = t.text.strip()
     if not pts:
         raise SystemExit(f"{path} 里没找到 trkpt，确认导出的是 GPX 轨迹而不是路线")
-    return pts
+    return pts, first_time
 
 
 def decimate(pts: list[tuple[float, float]], min_step: float) -> list[tuple[float, float]]:
@@ -149,7 +159,7 @@ def to_svg(pts: list[tuple[float, float]]) -> str:
 
 
 def build(gpx: Path, out_dir: Path) -> None:
-    raw = read_gpx(gpx)
+    raw, _ = read_gpx(gpx)
     pts = decimate(raw, MIN_STEP_M)
 
     # 投影到米制再做 RDP（按下标保留，避免坐标重复时对不上）
@@ -165,17 +175,61 @@ def build(gpx: Path, out_dir: Path) -> None:
     print(f"{gpx.name}: {len(raw)} pts -> {len(pts)} pts, len {total / 1000:.2f} km -> {target}")
 
 
+def entry_date(gpx: Path, first_time: str | None) -> str | None:
+    """优先用 GPX 里的时间（转北京时间），退而用文件名里的日期。"""
+    if first_time:
+        try:
+            from datetime import datetime, timedelta, timezone
+
+            dt = datetime.fromisoformat(first_time.replace("Z", "+00:00"))
+            return (dt + timedelta(hours=8)).astimezone(timezone.utc).strftime("%Y-%m-%d")
+        except ValueError:
+            pass
+    import re
+
+    m = re.search(r"(\d{4}-\d{2}-\d{2})", gpx.name)
+    return m.group(1) if m else None
+
+
+def build_batch(folder: Path, content_dir: Path) -> int:
+    """把一个目录里的 GPX 按日期对号入座到 content/running/<slug>/。"""
+    files = sorted(folder.glob("*.gpx"))
+    if not files:
+        print(f"{folder} 里没有 .gpx")
+        return 1
+    ok = skipped = 0
+    for gpx in files:
+        _, first_time = read_gpx(gpx)
+        day = entry_date(gpx, first_time)
+        if not day:
+            print(f"  skip {gpx.name}: 认不出日期（GPX 没时间、文件名也没有 2026-12-15 这种）")
+            skipped += 1
+            continue
+        matches = [d for d in sorted(content_dir.glob(f"{day}*")) if d.is_dir()]
+        if len(matches) != 1:
+            hint = "没有" if not matches else "有多条：" + ", ".join(d.name for d in matches)
+            print(f"  skip {gpx.name}: {day} 对应{len(matches)}条记录（{hint}）")
+            skipped += 1
+            continue
+        build(gpx, matches[0])
+        ok += 1
+    print(f"done: {ok} ok, {skipped} skipped")
+    return 0 if ok else 1
+
+
 def main(argv: list[str]) -> int:
     if len(argv) == 3:
         return build(Path(argv[1]), Path(argv[2])) or 0
     if len(argv) == 2:
-        gpx = Path(argv[1])
-        slug = gpx.stem
+        arg = Path(argv[1])
+        if arg.is_dir():
+            return build_batch(arg, Path("content/running"))
+        slug = arg.stem
         out = Path("content/running") / slug
         if not out.is_dir():
             print(f"找不到 {out}，先在 front matter 里定好 slug", file=sys.stderr)
             return 1
-        return build(gpx, out) or 0
+        return build(arg, out) or 0
     print(__doc__)
     return 2
 
