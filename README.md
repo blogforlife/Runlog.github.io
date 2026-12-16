@@ -118,12 +118,22 @@ tags: [有氧, 晨跑]
 python scripts/import_gpx.py ~/Downloads/活动.gpx 2026-12-15-easy-12k
 ```
 
-脚本会在该目录生成 `track.svg`，记录页的数据卡下方自动多出一张轨迹卡片：
-起点绿圈、终点橙点、左下角比例尺，亮色/暗色主题自动换色。
+脚本会生成两个文件，记录页的数据卡下方叠成一张地图卡片：
 
-- 只提交 `track.svg`，**不要提交 GPX 原始文件**——里面是精确到米的坐标，等于公开住址和常跑路线。
-- SVG 只保留形状（没有经纬度文本、没有底图），单条约 2–5 KB，不产生任何外部请求。
-- 没有 `track.svg` 的记录和以前完全一样，不会出现空卡片。
+- `track.jpg`：高德路网底图（1240×744），导入时抓瓦片拼好、烘焙成静态图，页面不产生任何底图外部请求。
+  GPX 是 WGS84，会先纠偏成 GCJ02，否则轨迹和路网差几百米。
+- `track.svg`：轨迹线、起终点、左下角比例尺和 `© 高德地图` 署名，内联进页面、颜色跟随主题；
+  暗色主题下底图整张反相压暗，轨迹层不受影响。
+
+```bash
+python scripts/import_gpx.py 下载目录/              # 批量：按 GPX 时间戳对上 content/running/<日期>-* 目录
+python scripts/import_gpx.py 活动.gpx <slug> --svg  # 没网/不想抓底图：只出纯形状
+```
+
+- 只提交 `track.jpg` + `track.svg`，**不要提交 GPX 原始文件**——里面是精确到米的坐标，等于公开住址和常跑路线。
+- 底图瓦片缓存在 `%TEMP%/runlog-tiles`，重跑同一条不会重复下载；抓不到一半瓦片会自动退回纯形状版。
+- 没有这两个文件的记录和以前完全一样，不会出现空卡片。
+- 底图来自高德，个人非商用的博客用它一般没问题；介意就去掉 `track.jpg`，只留 `track.svg`。
 
 ## 本地预览
 
@@ -162,7 +172,7 @@ Build and deployment 显示为 GitHub Actions，没有单独的 Pages 构建日�
   （内含 `run/card`、`run/map` 两个 partial）、`article-list/compact.html`、`footer/footer.html`、
   `head/custom-font.html`。以后升级主题若这几个文件结构变了，需要把新逻辑同步进站点版本，
   否则列表数据行、记录页数据卡或字体钩子可能对不上。
-- 轨迹来自 `scripts/import_gpx.py`：把 GPX 抽稀（4 m 间距 + 道格拉斯-普克 1.2 m）后画成内嵌 SVG，
-  GPX 本身不进仓库。
+- 轨迹来自 `scripts/import_gpx.py`：GPX 抽稀（4 m 间距 + 道格拉斯-普克 1.2 m）→ 高德底图 `track.jpg` +
+  叠加层 `track.svg`；GPX 本身不进仓库。
 - 暗色模式：`assets/css/run.css` 里用 `--run-accent`（亮色 `#0e7490` / 暗色 `#67e8f9`）单独配色，
   因为主题的 `--accent-color` 在暗色下是近白色，数字会糊。

@@ -1,16 +1,23 @@
 {{- /*
-  轨迹卡片：由 scripts/import_gpx.py 生成
-  content/running/<slug>/track.svg（只含形状，不含经纬度文本）。
-  这里内联 SVG，好让描边跟随主题文字色（亮/暗自动适配）。
+  轨迹卡片：scripts/import_gpx.py 生成两个文件，叠在一起显示
+  - track.jpg  高德路网底图（静态图，浏览器零外部请求；暗色主题下整体反相）
+  - track.svg  轨迹线 + 起终点 + 比例尺 + 署名（内联，跟随主题换色）
+  只有 track.svg 时（--svg 模式或底图抓取失败）只显示形状，画布给一块淡色底板。
 */ -}}
-{{- $track := .Resources.GetMatch "track.svg" -}}
-{{- with $track -}}
-    <figure class="run-map">
-        {{ .Content | safeHTML }}
-        <figcaption class="run-map__caption">
-            轨迹{{ with $.Params.route }} · {{ . }}{{ end }}
-            {{- with $.Params.distance }} · {{ . }} km{{ end }}
-            {{- with $.Params.elevation }} · 爬升 {{ . }} m{{ end }}
-        </figcaption>
+{{- $jpg := .Resources.GetMatch "track.jpg" -}}
+{{- $svg := .Resources.GetMatch "track.svg" -}}
+{{- if $svg -}}
+    <figure class="run-map{{ if not $jpg }} run-map--plain{{ end }}">
+        <div class="run-map__canvas">
+            {{- with $jpg -}}
+                {{- $webp := .Resize "1240x q82 webp" -}}
+                <img class="run-map__img"
+                     src="{{ $webp.RelPermalink }}"
+                     width="{{ $webp.Width }}" height="{{ $webp.Height }}"
+                     alt="本次跑步的轨迹地图{{ with $.Params.distance }}，全程 {{ . }} 公里{{ end }}"
+                     loading="lazy" decoding="async">
+            {{- end -}}
+            {{- $svg.Content | safeHTML -}}
+        </div>
     </figure>
 {{- end -}}

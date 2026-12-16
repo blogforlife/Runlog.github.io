@@ -446,35 +446,90 @@
 }
 
 
-/* ---------- 轨迹卡片（GPX 画成 SVG） ---------- */
+/* ---------- 轨迹地图：静态高德底图 + SVG 叠加层 ---------- */
 .run-map {
-    margin: 0 0 1.8em;
-    padding: var(--card-padding);
-    background: #f7fafc;
-    border: 1px solid rgba(15, 23, 42, 0.05);
+    margin: 1.8em 0;
+    overflow: hidden;
     border-radius: var(--card-border-radius);
-    color: var(--run-accent);
+    box-shadow: var(--shadow-l1);
+    background: var(--card-background);
 }
 
 [data-scheme="dark"] .run-map {
-    background: rgba(255, 255, 255, 0.03);
-    border-color: var(--card-separator-color);
+    box-shadow: none;
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.run-map__canvas {
+    position: relative;
+    aspect-ratio: 1240 / 744;
+    background: #eceff1;
+}
+
+[data-scheme="dark"] .run-map__canvas {
+    background: #14181b;
+}
+
+.run-map__img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 暗色下整张底图反相压暗；轨迹层在它上面，颜色不受影响 */
+[data-scheme="dark"] .run-map__img {
+    filter: invert(0.92) hue-rotate(180deg) brightness(0.98) contrast(0.9) saturate(0.8);
 }
 
 .run-track {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
-    height: auto;
-    max-height: 420px;
-    opacity: 0.92;
+    height: 100%;
+    color: var(--run-accent);
 }
 
-.run-map__caption {
-    margin-top: 0.8rem;
-    font-size: 1.1rem;
-    text-align: center;
+.run-track__scale-label,
+.run-track__credit {
+    font-family: var(--data-font-family);
     letter-spacing: 0.02em;
-    color: var(--card-text-color-tertiary);
+    fill: rgba(17, 24, 39, 0.72);
+    filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.7));
+}
+
+[data-scheme="dark"] .run-track__scale-label,
+[data-scheme="dark"] .run-track__credit {
+    fill: rgba(234, 240, 245, 0.9);
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+}
+
+[data-scheme="dark"] .run-track__halo {
+    stroke: rgba(255, 255, 255, 0.32);
+}
+
+[data-scheme="dark"] .run-track__start-dot {
+    fill: #0b0f12;
+}
+
+/* 只有形状没有底图时，给画布一块带网格感的淡底板 */
+.run-map--plain .run-map__canvas {
+    background:
+        linear-gradient(160deg, rgba(14, 116, 144, 0.07), rgba(14, 116, 144, 0.015)),
+        repeating-linear-gradient(0deg, transparent 0 39px, rgba(15, 23, 42, 0.045) 39px 40px),
+        repeating-linear-gradient(90deg, transparent 0 39px, rgba(15, 23, 42, 0.045) 39px 40px),
+        #f7fafb;
+}
+
+[data-scheme="dark"] .run-map--plain .run-map__canvas {
+    background:
+        linear-gradient(160deg, rgba(103, 232, 249, 0.08), rgba(103, 232, 249, 0.01)),
+        repeating-linear-gradient(0deg, transparent 0 39px, rgba(255, 255, 255, 0.05) 39px 40px),
+        repeating-linear-gradient(90deg, transparent 0 39px, rgba(255, 255, 255, 0.05) 39px 40px),
+        #14181b;
 }
 
 /* 空状态：还没有记录时首页 / 统计页的提示卡片 */
