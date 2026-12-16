@@ -164,6 +164,42 @@ git push
 构建历史看仓库的 Actions 页签（Pages 用 `build_type=workflow`，所以 Settings → Pages 的
 Build and deployment 显示为 GitHub Actions，没有单独的 Pages 构建日志）。
 
+## 每日自动同步（佳明 → 博客）
+
+每天早上 10:00 由 DSH 的定时任务跑 `scripts\daily-sync.ps1`，链路是：
+
+```
+佳明活动 → scripts\sync_garmin.py 生成 content\running\<日期>-<类型>-<公里>k\index.md
+        → hugo --gc --minify
+        → git commit + push
+        → 轮询线上 URL，等 GitHub Pages 部署完
+```
+
+手动跑一次（推荐任何时候生成/补发记录都用它）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\daily-sync.ps1
+```
+
+退出码：`0` 正常（有新记录并已上线，或本来就没有新记录）、`2` 佳明 token 失效、
+`3` 构建失败、`4` 提交/推送失败、`5` 推送后线上验证超时。输出结尾的 `RESULT:` 行是结论：
+`PUBLISHED` / `NO_NEW` / `AUTH_FAILED` / `BUILD_FAILED` / `PUSH_FAILED` / `VERIFY_TIMEOUT`。
+
+只拉数据不发布：
+
+```powershell
+python scripts\sync_garmin.py            # 写文件
+python scripts\sync_garmin.py --dry-run  # 只打印将要写什么
+python scripts\sync_garmin.py --since 2026-12-01 --limit 30
+```
+
+- 默认只同步「已有记录最早月份的第一天」之后的训练，所以不会把博客之前的历史跑量也灌进来。
+- 分类按佳明活动名（含“阈值/节奏”算节奏跑、“长距离”算长距离、“恢复”算恢复跑，其余按有氧）、
+  距离和配速判断；自动生成的记录统一带 `自动同步` 标签，方便以后筛选重写。
+- 佳明登录复用 MCP 的 token 目录 `D:\DSH-work\.garmin-tokens-cn`（环境变量 `GARMIN_TOKEN_DIR`
+  可覆盖）。token 过期时会输出 `AUTH_FAILED`，此时在佳明 MCP 客户端里重新登录一次即可，脚本不用改。
+- 轨迹图不会自动生成（佳明接口没有坐标），需要的话按上面「轨迹地图」手动导入 GPX。
+
 ## 维护备注
 
 - 主题是 git submodule。克隆时用 `git clone --recurse-submodules`，或事后 `git submodule update --init --recursive`。
