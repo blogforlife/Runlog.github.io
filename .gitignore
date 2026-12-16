@@ -13,3 +13,4 @@ Thumbs.db
 # 本地 hugo server 日志
 .hugo-server.log
 .hugo-server.err
+/.hugo.err
